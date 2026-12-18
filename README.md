@@ -4,24 +4,38 @@
 
 ## Usage
 
-### Download
+### Install
 
-Download the archive for your computer from the [latest release](../../releases/latest), then extract it. The archive name identifies its operating system and processor type.
+1. Download the archive for your computer from the [latest release](../../releases/latest) and extract it.
+2. Open Terminal (macOS or Linux) or PowerShell (Windows) in the extracted folder.
+3. Run the installer for your computer:
 
-Open Terminal (macOS or Linux) or PowerShell (Windows) in the folder containing the extracted program. Replace the example file path below with the file you want to back up.
+   macOS or Linux:
+
+   ```sh
+   sh ./install.sh
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   powershell.exe -ExecutionPolicy Bypass -File .\install.ps1
+   ```
+
+The installer adds `backupx` to your PATH. Open a new terminal window, then use the commands below from any folder.
 
 ### Save a backup
 
 macOS or Linux:
 
 ```sh
-./backupx "/path/to/notes.txt"
+backupx "/path/to/notes.txt"
 ```
 
-Windows PowerShell:
+Windows:
 
 ```powershell
-.\backupx.exe "C:\path\to\notes.txt"
+backupx "C:\path\to\notes.txt"
 ```
 
 ### List backups
@@ -29,13 +43,13 @@ Windows PowerShell:
 macOS or Linux:
 
 ```sh
-./backupx "/path/to/notes.txt" --list
+backupx "/path/to/notes.txt" --list
 ```
 
-Windows PowerShell:
+Windows:
 
 ```powershell
-.\backupx.exe "C:\path\to\notes.txt" --list
+backupx "C:\path\to\notes.txt" --list
 ```
 
 ### Restore a backup
@@ -45,27 +59,27 @@ Restore the newest backup:
 macOS or Linux:
 
 ```sh
-./backupx "/path/to/notes.txt" --restore
+backupx "/path/to/notes.txt" --restore
 ```
 
-Windows PowerShell:
+Windows:
 
 ```powershell
-.\backupx.exe "C:\path\to\notes.txt" --restore
+backupx "C:\path\to\notes.txt" --restore
 ```
 
-To restore an older backup, add its number from the list. For example, `2` restores the second-newest backup:
+To restore an older backup, add its number from the list. For example, `2` restores the second-newest backup.
 
 macOS or Linux:
 
 ```sh
-./backupx "/path/to/notes.txt" --restore 2
+backupx "/path/to/notes.txt" --restore 2
 ```
 
-Windows PowerShell:
+Windows:
 
 ```powershell
-.\backupx.exe "C:\path\to\notes.txt" --restore 2
+backupx "C:\path\to\notes.txt" --restore 2
 ```
 
 If the file currently exists, its contents are saved as a new backup before the selected version is restored.
@@ -94,4 +108,4 @@ cargo install --path .
 
 ### Automated releases
 
-Every push to the `master` branch runs the GitHub Actions release workflow. It builds packages for Linux, macOS, and Windows, then publishes them as assets on a GitHub Release tagged with the commit SHA. If a workflow run is retried, it updates that commit's existing release packages.
+Every push to the `master` branch runs the GitHub Actions release workflow. It builds packages for Linux, macOS, and Windows with an installer that adds `backupx` to PATH, then publishes them as assets on a GitHub Release tagged with the commit SHA. If a workflow run is retried, it updates that commit's existing release packages.

@@ -35,12 +35,18 @@ jobs:
       - name: Package Unix binary
         if: runner.os != 'Windows'
         shell: bash
-        run: tar -czf "backupx-${{ matrix.platform }}-${{ runner.arch }}.tar.gz" -C target/release backupx
+        run: |
+          mkdir -p dist/package
+          cp target/release/backupx install.sh dist/package/
+          tar -czf "backupx-${{ matrix.platform }}-${{ runner.arch }}.tar.gz" -C dist/package backupx install.sh
 
       - name: Package Windows binary
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive -Path target/release/backupx.exe -DestinationPath "backupx-${{ matrix.platform }}-${{ runner.arch }}.zip" -Force
+        run: |
+          New-Item -ItemType Directory -Path dist/package -Force | Out-Null
+          Copy-Item -Path target/release/backupx.exe, install.ps1 -Destination dist/package
+          Compress-Archive -Path dist/package/* -DestinationPath "backupx-${{ matrix.platform }}-${{ runner.arch }}.zip" -Force
 
       - name: Upload package
         uses: actions/upload-artifact@v7
