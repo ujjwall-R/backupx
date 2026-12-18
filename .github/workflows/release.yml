@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.platform }})
+    name: Build (${{ matrix.platform }}-${{ matrix.architecture }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -18,45 +18,57 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
+            architecture: X64
+            rust_target: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
             platform: linux
-          - os: macos-latest
-            platform: macos
+            architecture: ARM64
+            rust_target: aarch64-unknown-linux-gnu
           - os: macos-26-intel
             platform: macos
+            architecture: X64
+            rust_target: x86_64-apple-darwin
+          - os: macos-26-intel
+            platform: macos
+            architecture: ARM64
+            rust_target: aarch64-apple-darwin
           - os: windows-latest
             platform: windows
+            architecture: X64
+            rust_target: x86_64-pc-windows-msvc
     steps:
       - name: Check out source
         uses: actions/checkout@v7
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
 
       - name: Build release binary
-        run: cargo build --locked --release
+        run: cargo build --locked --release --target ${{ matrix.rust_target }}
 
       - name: Package Unix binary
         if: runner.os != 'Windows'
         shell: bash
         run: |
           mkdir -p dist/package
-          cp target/release/backupx install.sh dist/package/
-          tar -czf "backupx-${{ matrix.platform }}-${{ runner.arch }}.tar.gz" -C dist/package backupx install.sh
+          cp "target/${{ matrix.rust_target }}/release/backupx" install.sh dist/package/
+          tar -czf "backupx-${{ matrix.platform }}-${{ matrix.architecture }}.tar.gz" -C dist/package backupx install.sh
 
       - name: Package Windows binary
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist/package -Force | Out-Null
-          Copy-Item -Path target/release/backupx.exe, install.ps1 -Destination dist/package
-          Compress-Archive -Path dist/package/* -DestinationPath "backupx-${{ matrix.platform }}-${{ runner.arch }}.zip" -Force
+          Copy-Item -Path "target/${{ matrix.rust_target }}/release/backupx.exe", install.ps1 -Destination dist/package
+          Compress-Archive -Path dist/package/* -DestinationPath "backupx-${{ matrix.platform }}-${{ matrix.architecture }}.zip" -Force
 
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: backupx-${{ matrix.platform }}-${{ runner.arch }}
-          path: backupx-${{ matrix.platform }}-${{ runner.arch }}.*
+          name: backupx-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: backupx-${{ matrix.platform }}-${{ matrix.architecture }}.*
           if-no-files-found: error
 
   publish:
