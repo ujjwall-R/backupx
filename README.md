@@ -1,6 +1,6 @@
 # backupx
 
-`backupx` makes timestamped backups of files and restores earlier versions.
+`backupx` makes timestamped backups of files and restores earlier versions. You just don't need a version control system each time.
 
 ## Usage
 
