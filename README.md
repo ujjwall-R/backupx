@@ -1,12 +1,84 @@
 # backupx
 
-`backupx` is a small command-line tool for creating timestamped copies of a file and restoring an earlier copy when needed.
+`backupx` makes timestamped backups of files and restores earlier versions.
 
-## Requirements
+## Usage
+
+### Download
+
+Download the archive for your computer from the [latest release](../../releases/latest), then extract it. The archive name identifies its operating system and processor type.
+
+Open Terminal (macOS or Linux) or PowerShell (Windows) in the folder containing the extracted program. Replace the example file path below with the file you want to back up.
+
+### Save a backup
+
+macOS or Linux:
+
+```sh
+./backupx "/path/to/notes.txt"
+```
+
+Windows PowerShell:
+
+```powershell
+.\backupx.exe "C:\path\to\notes.txt"
+```
+
+### List backups
+
+macOS or Linux:
+
+```sh
+./backupx "/path/to/notes.txt" --list
+```
+
+Windows PowerShell:
+
+```powershell
+.\backupx.exe "C:\path\to\notes.txt" --list
+```
+
+### Restore a backup
+
+Restore the newest backup:
+
+macOS or Linux:
+
+```sh
+./backupx "/path/to/notes.txt" --restore
+```
+
+Windows PowerShell:
+
+```powershell
+.\backupx.exe "C:\path\to\notes.txt" --restore
+```
+
+To restore an older backup, add its number from the list. For example, `2` restores the second-newest backup:
+
+macOS or Linux:
+
+```sh
+./backupx "/path/to/notes.txt" --restore 2
+```
+
+Windows PowerShell:
+
+```powershell
+.\backupx.exe "C:\path\to\notes.txt" --restore 2
+```
+
+If the file currently exists, its contents are saved as a new backup before the selected version is restored.
+
+Backups are stored beside the original file in a hidden `.backupx` folder, grouped by filename. For example, backups of `docs/notes.txt` are kept in `docs/.backupx/notes.txt/`. The list is newest first, and backup number `1` is the latest.
+
+## For developers
+
+### Requirements
 
 - Rust and Cargo with support for the Rust 2024 edition
 
-## Build and install
+### Build and install
 
 Build the project from its root directory:
 
@@ -14,55 +86,12 @@ Build the project from its root directory:
 cargo build --release
 ```
 
-The executable will be at `target/release/backupx`. To install it into Cargo's binary directory so you can run `backupx` from your shell, use:
+The executable will be at `target/release/backupx`. To install it into Cargo's binary directory, run:
 
 ```sh
 cargo install --path .
 ```
 
-## Usage
+### Automated releases
 
-```text
-backupx <FILE> [--list | --restore [N]]
-```
-
-With only a file path, `backupx` saves a snapshot of that existing file:
-
-```sh
-backupx notes.txt
-```
-
-Use `--list` to show available snapshots, newest first:
-
-```sh
-backupx notes.txt --list
-```
-
-Use `--restore` to restore the newest snapshot. Pass a one-based number to restore an older snapshot from the list; for example, `2` restores the second-newest snapshot:
-
-```sh
-backupx notes.txt --restore
-backupx notes.txt --restore 2
-```
-
-You can also run the commands without installing the executable by using `cargo run`:
-
-```sh
-cargo run -- notes.txt
-cargo run -- notes.txt --list
-cargo run -- notes.txt --restore 2
-```
-
-Quote paths that contain spaces:
-
-```sh
-backupx "project notes/meeting notes.txt" --list
-```
-
-## Where snapshots are stored
-
-Snapshots are stored beside the source file in a hidden `.backupx` directory, grouped by the original filename. For example, snapshots for `docs/notes.txt` are stored in `docs/.backupx/notes.txt/`.
-
-Each snapshot has a UTC timestamp in its filename. The list is ordered newest first, so snapshot number `1` is the latest one.
-
-When restoring over a file that already exists, `backupx` first saves that current version as a new snapshot, then restores the selected snapshot. This keeps the version being replaced available in the backup list.
+Every push to the `master` branch runs the GitHub Actions release workflow. It builds packages for Linux, macOS, and Windows, then publishes them as assets on a GitHub Release tagged with the commit SHA. If a workflow run is retried, it updates that commit's existing release packages.
