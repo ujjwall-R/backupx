@@ -1,5 +1,11 @@
 /target
 
+# Temporary files created by rustfmt
+**/*.rs.bk
+
+# macOS metadata
+.DS_Store
+
 config.json
 demo
 first-example.txt
