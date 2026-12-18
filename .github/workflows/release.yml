@@ -18,7 +18,11 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
+          - os: ubuntu-24.04-arm
+            platform: linux
           - os: macos-latest
+            platform: macos
+          - os: macos-26-intel
             platform: macos
           - os: windows-latest
             platform: windows
@@ -82,5 +86,6 @@ jobs:
             gh release create "$RELEASE_TAG" dist/* \
               --target "$GITHUB_SHA" \
               --title "$RELEASE_TITLE" \
+              --latest \
               --generate-notes
           fi

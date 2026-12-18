@@ -6,9 +6,33 @@
 
 ### Install
 
+Choose either quick install or manual download.
+
+#### Quick install
+
+macOS or Linux, using `curl`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ujjwall-R/backupx/master/install.sh | sh -s -- --latest
+```
+
+Or, using `wget`:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/ujjwall-R/backupx/master/install.sh | sh -s -- --latest
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/ujjwall-R/backupx/master/install.ps1 | iex
+```
+
+#### Manual download
+
 1. Download the archive for your computer from the [latest release](../../releases/latest) and extract it.
 2. Open Terminal (macOS or Linux) or PowerShell (Windows) in the extracted folder.
-3. Run the installer for your computer:
+3. Run the included installer:
 
    macOS or Linux:
 
@@ -22,7 +46,7 @@
    powershell.exe -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-The installer adds `backupx` to your PATH. Open a new terminal window, then use the commands below from any folder.
+The installer adds `backupx` to your user PATH. Open a new terminal window, then run the commands below from any folder.
 
 ### Save a backup
 

@@ -1,12 +1,55 @@
 #!/bin/sh
 set -eu
 
+repository="ujjwall-R/backupx"
 script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
 source_binary="$script_dir/backupx"
 install_dir="$HOME/.local/bin"
 
-if [ ! -f "$source_binary" ]; then
+download_latest_release() {
+  system=$(uname -s)
+  machine=$(uname -m)
+
+  case "$system" in
+    Darwin) platform=macos ;;
+    Linux) platform=linux ;;
+    *)
+      printf 'Automatic installation is not supported on %s.\n' "$system" >&2
+      exit 1
+      ;;
+  esac
+
+  case "$machine" in
+    x86_64|amd64) architecture=X64 ;;
+    arm64|aarch64) architecture=ARM64 ;;
+    *)
+      printf 'Automatic installation is not supported on %s.\n' "$machine" >&2
+      exit 1
+      ;;
+  esac
+
+  archive="backupx-${platform}-${architecture}.tar.gz"
+  temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/backupx-install.XXXXXX")
+  trap 'rm -rf "$temp_dir"' EXIT
+
+  release_url="https://github.com/${repository}/releases/latest/download/${archive}"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --retry 3 "$release_url" -o "$temp_dir/$archive"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q "$release_url" -O "$temp_dir/$archive"
+  else
+    printf 'curl or wget is required to download the release.\n' >&2
+    exit 1
+  fi
+  tar -xzf "$temp_dir/$archive" -C "$temp_dir"
+  source_binary="$temp_dir/backupx"
+}
+
+if [ "${1:-}" = --latest ]; then
+  download_latest_release
+elif [ ! -f "$source_binary" ]; then
   printf 'Could not find backupx beside this installer: %s\n' "$source_binary" >&2
+  printf 'For one-command installation, run this script with --latest.\n' >&2
   exit 1
 fi
 
